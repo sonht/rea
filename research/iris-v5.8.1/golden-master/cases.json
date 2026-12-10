@@ -1,0 +1,932 @@
+{
+ "schema_version": "1.0",
+ "reference_target": {
+  "iris": "5.8.1.14907",
+  "muse": "Muse291.dll 1.0.0.0",
+  "decision_tables": "specV2021SR30",
+  "iris_tables_db": "Iris-Tables-V5.8-Y2021S3",
+  "coding_year": 2021
+ },
+ "notes_vi": "Ca kiểm thử tự soạn (không trích từ tài liệu có bản quyền). 'expected' là kỳ vọng của chuyên gia theo nguồn ghi ở 'source'; 'iris_observed' để trống, điền bằng harness sau khi chạy Iris thật trong VM. Mã ICD không dấu chấm.",
+ "cases": [
+  {
+   "id": "GM-UC-GP-01",
+   "title_vi": "Nguyên tắc chung: viêm phổi do ung thư phế quản-phổi",
+   "rule_ids": [
+    "UC-GP"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "J189"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "C349"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "C349",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Cao",
+    "rationale_vi": "Tình trạng duy nhất ở dòng thấp nhất (1b) có thể gây ra tình trạng ở trên → GP."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-GP-02",
+   "title_vi": "Nguyên tắc chung: chuỗi 3 dòng nhiễm khuẩn huyết ← nhiễm khuẩn tiết niệu ← phì đại tiền liệt tuyến",
+   "rule_ids": [
+    "UC-GP"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "A419"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "N390"
+      ]
+     },
+     "Ic": {
+      "codes": [
+       "N40"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "N40",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Cao",
+    "rationale_vi": "Chuỗi nhân quả hợp lệ đến dòng thấp nhất."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-R1-01",
+   "title_vi": "Rule 1: dòng thấp nhất không gây được mọi tình trạng phía trên",
+   "rule_ids": [
+    "UC-R1"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "2",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "J189"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "I639"
+      ]
+     },
+     "Ic": {
+      "codes": [
+       "K746"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "I639",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "K746 không được chấp nhận là nguyên nhân của I639 → GP không áp; chuỗi J189←I639 kết thúc ở tình trạng ghi đầu → chọn I639."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-R2-01",
+   "title_vi": "Rule 2: không có chuỗi nhân quả hợp lệ",
+   "rule_ids": [
+    "UC-R2"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "I219"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "K746"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "I219",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "I219 do K746 không được chấp nhận → chọn tình trạng ghi đầu tiên."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-R3-01",
+   "title_vi": "Rule 3: viêm phổi là hậu quả trực tiếp của ung thư ở Phần II",
+   "rule_ids": [
+    "UC-R3"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "J189"
+      ]
+     },
+     "II": {
+      "codes": [
+       "C189"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "C189",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "Viêm phổi được coi là hậu quả hiển nhiên của bệnh ác tính (ICD-10 Tập 2, các hậu quả trực tiếp giả định)."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RA-01",
+   "title_vi": "Rule A: ngừng tim (ill-defined) với đái tháo đường ở Phần II",
+   "rule_ids": [
+    "UC-RA"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "I469"
+      ]
+     },
+     "II": {
+      "codes": [
+       "E149"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "E149",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "I469 là tình trạng không xác định rõ → chọn lại như thể không ghi I469."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RA-02",
+   "title_vi": "Rule A: lão suy ở dòng thấp nhất",
+   "rule_ids": [
+    "UC-RA"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "J189"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "R54"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "J189",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "GP chọn R54; Rule A loại R54 → J189."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RA-03",
+   "title_vi": "R95 không coi là ill-defined",
+   "rule_ids": [
+    "UC-RA"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "2",
+    "date_birth": "2021-01-01",
+    "date_death": "2021-04-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "R95"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "R95",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Thấp",
+    "rationale_vi": "Kiểm tra ngoại lệ R95; cần đối chiếu điều kiện tuổi (R95 chỉ cho trẻ <1 tuổi – kiểm tra NCIC)."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RB-01",
+   "title_vi": "Rule B: tình trạng nhẹ được chọn, có bệnh nặng ở Phần II",
+   "rule_ids": [
+    "UC-RB"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "L600"
+      ]
+     },
+     "II": {
+      "codes": [
+       "I251"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "I251",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "L600 là trivial → chọn lại."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RC-01",
+   "title_vi": "Rule C: tăng huyết áp với nhồi máu cơ tim",
+   "rule_ids": [
+    "UC-RC"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "I219"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "I10"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "I219",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Cao",
+    "rationale_vi": "Linkage I10 với I20–I25 → mã bệnh tim thiếu máu cục bộ."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RC-02",
+   "title_vi": "Rule C: suy tim do tăng huyết áp",
+   "rule_ids": [
+    "UC-RC"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "I500"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "I10"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "I110",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Cao",
+    "rationale_vi": "Linkage I10 + I50 → I110 (bệnh tim do tăng huyết áp có suy tim)."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-RF-01",
+   "title_vi": "Rule F + khoảng thời gian: viêm phổi do nhồi máu não 3 năm trước",
+   "rule_ids": [
+    "UC-RF",
+    "INT-01",
+    "INT-04"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "J189"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "I639"
+      ],
+      "interval": "3Years"
+     }
+    }
+   },
+   "expected": {
+    "uc": "I693",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Trung bình",
+    "rationale_vi": "Nhồi máu não có thời gian ≥1 năm → di chứng I69.3."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-INT-01",
+   "title_vi": "Khoảng thời gian: nhồi máu cơ tim 6 tuần",
+   "rule_ids": [
+    "INT-01",
+    "INT-04"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "I219"
+      ],
+      "interval": "6Weeks"
+     }
+    }
+   },
+   "expected": {
+    "uc": "I258",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Thấp",
+    "rationale_vi": "I21 chỉ khi ≤4 tuần; >4 tuần xếp I25 – mã cụ thể cần xác nhận trên Iris."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-EXT-01",
+   "title_vi": "Ngoại sinh: chấn thương sọ não do tai nạn giao thông",
+   "rule_ids": [
+    "UC-EXT",
+    "MI-01",
+    "MI-02"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "accident",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "S069"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "V892"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "V892",
+    "main_injury": "S069",
+    "status_class": "coded",
+    "source": "WHO_ICD10_VOL2",
+    "confidence": "Cao",
+    "rationale_vi": "Mã chương XIX không làm UC; chọn mã chương XX, main injury = S069."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-EXT-02",
+   "title_vi": "Ngoại sinh: gãy cổ xương đùi không ghi nguyên nhân ngoại sinh",
+   "rule_ids": [
+    "UC-EXT",
+    "REJ-01"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1936-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "accident",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "S729"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "unknown",
+    "source": "HYPOTHESIS",
+    "confidence": "Thấp",
+    "rationale_vi": "Chưa xác định Iris gán mã ngoại sinh mặc định hay reject – golden master sẽ ghi nhận."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-UC-MI-03",
+   "title_vi": "Main injury: hai tổn thương khác hạng",
+   "rule_ids": [
+    "MI-02",
+    "MI-06"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "accident",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "S069",
+       "S270"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "V892"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "V892",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "HYPOTHESIS",
+    "confidence": "Thấp",
+    "rationale_vi": "Main injury theo injury_rank; ghi nhận Iris để xác định thứ tự ưu tiên."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-REJ-01",
+   "title_vi": "Không có nguyên nhân tử vong",
+   "rule_ids": [
+    "DE-07",
+    "REJ-01"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {}
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "rejected",
+    "source": "IRIS_UI_MESSAGE",
+    "confidence": "Cao",
+    "rationale_vi": "MCertificate007a: không chọn được UC khi không có nguyên nhân."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-REJ-02",
+   "title_vi": "Chế độ văn bản: cụm không có trong từ điển",
+   "rule_ids": [
+    "DIC-04",
+    "REJ-02"
+   ],
+   "mode": "text",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "text": "zzqx khong co trong tu dien"
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "rejected",
+    "source": "IRIS_UI_MESSAGE",
+    "confidence": "Cao",
+    "rationale_vi": "MLog021: còn cụm chưa mã hóa → reject."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-DIC-05",
+   "title_vi": "Chế độ mã: mã ICD không hợp lệ",
+   "rule_ids": [
+    "DIC-06"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "X999X"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "rejected",
+    "source": "IRIS_UI_MESSAGE",
+    "confidence": "Trung bình",
+    "rationale_vi": "MCodingManager006: invalid ICD code; hành vi (reject hay chặn nhập) cần xác nhận."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-CON-01",
+   "title_vi": "Nhất quán giới: ung thư tiền liệt tuyến ở nữ",
+   "rule_ids": [
+    "CON-01"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "2",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "C61"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "rejected",
+    "source": "IRIS_UI_MESSAGE",
+    "confidence": "Trung bình",
+    "rationale_vi": "NCIC Sex=M; batch dự kiến reject (tương tác: hỏi người dùng)."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-CON-04",
+   "title_vi": "Mã không được làm UC: B950 đứng một mình",
+   "rule_ids": [
+    "CON-04"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "B950"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "rejected",
+    "source": "IRIS_UI_MESSAGE",
+    "confidence": "Cao",
+    "rationale_vi": "B95–B97 là mã bổ trợ; Codes.csv underlyingCauseUse=0 → reject."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-02",
+   "title_vi": "Release note: biến chứng sau tiêm vắc-xin COVID-19",
+   "rule_ids": [
+    "UC-RN-01",
+    "UC-RN-02",
+    "UC-RN-07"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "T881"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "U129"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "U129",
+    "main_injury": "T881",
+    "status_class": "rejected",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Trung bình",
+    "rationale_vi": "T88x DS của U129; U129 là mã ngoại sinh; bảng nhiều nguyên nhân reject để mã hóa thủ công.",
+    "manual_review_expected": true
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-03",
+   "title_vi": "Release note: SMP P359 với U109",
+   "rule_ids": [
+    "UC-RN-03"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "2020-10-01",
+    "date_death": "2021-03-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "P359"
+      ]
+     },
+     "II": {
+      "codes": [
+       "U109"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "U109",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Cao",
+    "rationale_vi": "SMP mới: P359 là TUC và có nhắc U109 → U109."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-04",
+   "title_vi": "Release note: hội chứng viêm do COVID-19 (chế độ văn bản)",
+   "rule_ids": [
+    "UC-RN-04"
+   ],
+   "mode": "text",
+   "input": {
+    "sex": "1",
+    "date_birth": "2012-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "text": "inflammatory syndrome"
+     },
+     "Ib": {
+      "text": "COVID-19"
+     }
+    }
+   },
+   "expected": {
+    "uc": "U109",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Trung bình",
+    "rationale_vi": "Linkage mới → U109; phụ thuộc mục từ điển."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-05",
+   "title_vi": "Release note: Kawasaki do COVID-19",
+   "rule_ids": [
+    "UC-RN-05"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "2015-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "M303"
+      ]
+     },
+     "Ib": {
+      "codes": [
+       "U071"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": "U109",
+    "main_injury": null,
+    "status_class": "coded",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Cao",
+    "rationale_vi": "Linkage mới COVID-19 + Kawasaki → U109."
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-06",
+   "title_vi": "Release note: đã xóa quan hệ S729 DS Y839",
+   "rule_ids": [
+    "UC-RN-06"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1938-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "accident",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "S729"
+      ]
+     },
+     "II": {
+      "codes": [
+       "Y832",
+       "I251"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "unknown",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Cao",
+    "rationale_vi": "Trước Y2021S2 chọn I25x do chuỗi S729 DS Y839 và Y839 DS I251; nay không còn.",
+    "uc_not_in": [
+     "I250",
+     "I251"
+    ]
+   },
+   "iris_observed": null
+  },
+  {
+   "id": "GM-RN-08",
+   "title_vi": "Release note: rối loạn sau thủ thuật cần xem lại thủ công",
+   "rule_ids": [
+    "UC-RN-08"
+   ],
+   "mode": "code",
+   "input": {
+    "sex": "1",
+    "date_birth": "1950-01-01",
+    "date_death": "2021-06-01",
+    "manner_of_death": "disease",
+    "lines": {
+     "Ia": {
+      "codes": [
+       "K913"
+      ]
+     }
+    }
+   },
+   "expected": {
+    "uc": null,
+    "main_injury": null,
+    "status_class": "unknown",
+    "source": "IRIS_RELEASE_NOTE",
+    "confidence": "Trung bình",
+    "rationale_vi": "K91 thuộc danh sách phải xem lại sau batch; ghi nhận Iris có reject hay không.",
+    "manual_review_expected": true
+   },
+   "iris_observed": null
+  }
+ ]
+}
