@@ -20,7 +20,7 @@ python3 harness/gm.py normalize ident.csv -o iris.jsonl
 python3 harness/gm.py compare iris.jsonl candidate.jsonl --cases cases.json --report report.json
 ```
 
-`manner.json` ánh xạ hoàn cảnh tử vong (`disease`, `accident`, …) sang mã số Iris – **phải xác định ở lần
+`manner.json` ánh xạ hoàn cảnh tử vong (`disease`, `accident`, …) sang mã số Iris; **bắt buộc**, thiếu ánh xạ thì `to-xml` báo lỗi (mã 2) chứ không tự thay. Mã số phải xác định ở lần
 chạy đầu** (giả thuyết mở, xem `../05-dac-ta-nghiep-vu.md` §9). Định dạng ngày nhập XML cũng chưa được xác nhận.
 
-Mã thoát của `compare`: `0` không có khác biệt, `1` có khác biệt (xem `report.json`).
+Mã thoát của `compare`: `0` không có khác biệt (kể cả đối chiếu kỳ vọng chuyên gia khi có `--cases`), `1` có khác biệt, `2` dữ liệu vào lỗi (ví dụ trùng `id`). Khác biệt UC/main injury/mã nhiều nguyên nhân được so cả khi hai bên cùng reject hoặc maybe.

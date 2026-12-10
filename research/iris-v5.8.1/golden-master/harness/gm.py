@@ -39,7 +39,9 @@ DEFAULT_CODING = "Automatic"
 @dataclass
 class XmlOptions:
     date_format: str = "%d/%m/%Y"  # UNVERIFIED: confirm the date format Iris accepts on import
-    manner_map: dict[str, str] = field(default_factory=lambda: {"disease": "0"})  # fill after VM check
+    # Semantic manner -> Iris MannerOfDeath code. Must be supplied from the first VM run;
+    # an unmapped manner is an error, never silently replaced by another manner.
+    manner_map: dict[str, str] = field(default_factory=dict)
     cause_separator: str = ","
 
 
@@ -55,9 +57,17 @@ def _fmt_date(iso: str | None, fmt: str) -> str | None:
     return date.fromisoformat(iso).strftime(fmt)
 
 
+class MissingMannerMapping(ValueError):
+    pass
+
+
 def case_to_xml(case: dict, opt: XmlOptions) -> str:
     inp = case["input"]
-    manner = opt.manner_map.get(inp.get("manner_of_death", "disease"), opt.manner_map.get("disease", "0"))
+    semantic = inp.get("manner_of_death")
+    if semantic not in opt.manner_map:
+        raise MissingMannerMapping(
+            f"{case['id']}: no Iris code for manner_of_death={semantic!r}; add it to --manner-map")
+    manner = opt.manner_map[semantic]
     # Element order must follow IrisExchange.xsd (xs:sequence).
     parts = [
         _el("CertificateKey", case["id"]),
@@ -80,6 +90,10 @@ def case_to_xml(case: dict, opt: XmlOptions) -> str:
 
 
 def cases_to_xml(cases: Iterable[dict], opt: XmlOptions) -> str:
+    cases = list(cases)
+    missing = sorted({c["input"].get("manner_of_death") for c in cases} - set(opt.manner_map), key=str)
+    if missing:
+        raise MissingMannerMapping(f"no Iris code for manner(s) {missing}; add them to --manner-map")
     body = "\n  ".join(case_to_xml(c, opt) for c in cases)
     return f'<?xml version="1.0" encoding="utf-8"?>\n<Iris xmlns="{NS}">\n  {body}\n</Iris>\n'
 
@@ -151,6 +165,8 @@ def _load_jsonl(path: Path) -> dict[str, dict]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             rec = json.loads(line)
+            if rec["id"] in out:
+                raise ValueError(f"{path}: duplicate result for certificate {rec['id']!r}")
             out[rec["id"]] = rec
     return out
 
@@ -180,6 +196,10 @@ def compare(golden: dict[str, dict], cand: dict[str, dict]) -> tuple[dict, list[
                 findings.append(Finding(cid, "UC_MISMATCH_4TH_CHAR", g["uc"], c["uc"]))
             else:
                 findings.append(Finding(cid, "UC_MISMATCH", g["uc"], c["uc"]))
+        elif g["status_class"] == c["status_class"] and g["uc"] != c["uc"]:
+            # rejected/maybe records can still retain a UC; a difference must not be hidden
+            findings.append(Finding(cid, "RETAINED_UC_MISMATCH", g["uc"], c["uc"]))
+        if g["status_class"] == c["status_class"]:
             if g.get("main_injury") != c.get("main_injury"):
                 findings.append(Finding(cid, "MAIN_INJURY_MISMATCH", g.get("main_injury"), c.get("main_injury")))
                 cnt["mi_mismatch"] += 1
@@ -243,7 +263,12 @@ def main(argv: list[str] | None = None) -> int:
         if a.manner_map:
             opt.manner_map = json.loads(a.manner_map.read_text(encoding="utf-8"))
         cases = json.loads(a.cases.read_text(encoding="utf-8"))["cases"]
-        a.out.write_text(cases_to_xml(cases, opt), encoding="utf-8")
+        try:
+            xml = cases_to_xml(cases, opt)
+        except MissingMannerMapping as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        a.out.write_text(xml, encoding="utf-8")
         print(f"wrote {len(cases)} certificates to {a.out}")
         return 0
     if a.cmd == "normalize":
@@ -251,17 +276,26 @@ def main(argv: list[str] | None = None) -> int:
         a.out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"normalized {len(rows)} certificates")
         return 0
-    golden, cand = _load_jsonl(a.golden), _load_jsonl(a.candidate)
+    try:
+        golden, cand = _load_jsonl(a.golden), _load_jsonl(a.candidate)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     metrics, findings = compare(golden, cand)
     report: dict = {"metrics": metrics, "findings": [f.__dict__ for f in findings]}
+    expert_findings = 0
     if a.cases:
         cases = json.loads(a.cases.read_text(encoding="utf-8"))["cases"]
         report["golden_vs_expected"] = [f.__dict__ for f in check_expected(cases, golden)]
         report["candidate_vs_expected"] = [f.__dict__ for f in check_expected(cases, cand)]
+        metrics["golden_vs_expected_findings"] = len(report["golden_vs_expected"])
+        metrics["candidate_vs_expected_findings"] = len(report["candidate_vs_expected"])
+        expert_findings = metrics["candidate_vs_expected_findings"]
+    metrics["differential_findings"] = len(findings)
     print(json.dumps(metrics, indent=2))
     if a.report:
         a.report.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    return 0 if not findings else 1
+    return 0 if not findings and not expert_findings else 1
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import gm  # noqa: E402
 
 CASES = HERE.parent.parent / "cases.json"
 NS = {"i": gm.NS}
+MANNERS = {"disease": "1", "accident": "2"}  # placeholder codes for tests only
 
 
 class CasesFileTest(unittest.TestCase):
@@ -31,7 +32,7 @@ class CasesFileTest(unittest.TestCase):
 class ToXmlTest(unittest.TestCase):
     def test_xml_follows_xsd_sequence(self):
         cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
-        root = ET.fromstring(gm.cases_to_xml(cases, gm.XmlOptions()))
+        root = ET.fromstring(gm.cases_to_xml(cases, gm.XmlOptions(manner_map=MANNERS)))
         certs = root.findall("i:Certificate", NS)
         self.assertEqual(len(certs), len(cases))
         order = [e.tag.split("}")[1] for e in certs[0]]
@@ -40,8 +41,14 @@ class ToXmlTest(unittest.TestCase):
         self.assertEqual(certs[0].find("i:CodeLineIb", NS).text, "C349")
 
     def test_text_is_escaped(self):
-        case = {"id": "X", "input": {"sex": "1", "lines": {"Ia": {"text": "a < b & c"}}}}
-        ET.fromstring(f'<Iris xmlns="{gm.NS}">' + gm.case_to_xml(case, gm.XmlOptions()) + "</Iris>")
+        case = {"id": "X", "input": {"sex": "1", "manner_of_death": "disease", "lines": {"Ia": {"text": "a < b & c"}}}}
+        ET.fromstring(f'<Iris xmlns="{gm.NS}">' + gm.case_to_xml(case, gm.XmlOptions(manner_map=MANNERS)) + "</Iris>")
+
+    def test_unmapped_manner_is_an_error(self):
+        cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]
+        with self.assertRaises(gm.MissingMannerMapping) as cm:
+            gm.cases_to_xml(cases, gm.XmlOptions(manner_map={"disease": "1"}))
+        self.assertIn("accident", str(cm.exception))
 
 
 class NormalizeCompareTest(unittest.TestCase):
@@ -68,6 +75,27 @@ class NormalizeCompareTest(unittest.TestCase):
         self.assertEqual(metrics["uc_exact_agreement_when_both_coded"], round(1 / 3, 4))
         self.assertEqual(metrics["uc_3char_agreement_when_both_coded"], round(2 / 3, 4))
 
+    def test_retained_outputs_compared_on_rejected(self):
+        g = {"R": {"id": "R", "uc": "U129", "main_injury": "T881", "multiple_codes": [], "status_class": "rejected"}}
+        c = {"R": {"id": "R", "uc": "I219", "main_injury": None, "multiple_codes": [], "status_class": "rejected"}}
+        _, findings = gm.compare(g, c)
+        self.assertEqual(sorted(f.category for f in findings), ["MAIN_INJURY_MISMATCH", "RETAINED_UC_MISMATCH"])
+
+    def test_duplicate_ids_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "dup.jsonl"
+            p.write_text('{"id": "A"}\n{"id": "A"}\n', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                gm._load_jsonl(p)
+            self.assertEqual(gm.main(["compare", str(p), str(p)]), 2)
+
+    def test_expert_findings_affect_exit_without_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "wrong.jsonl"
+            p.write_text(json.dumps({"id": "GM-UC-GP-01", "uc": "I219", "main_injury": None,
+                                     "multiple_codes": [], "status_class": "coded"}) + "\n", encoding="utf-8")
+            self.assertEqual(gm.main(["compare", str(p), str(p), "--cases", str(CASES)]), 1)
+
     def test_end_to_end_cli(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
@@ -75,8 +103,9 @@ class NormalizeCompareTest(unittest.TestCase):
             csv_path.write_text("CertificateKey,UCCode,MainInjury,Status,Reject,Coding,MultipleCodes,AcmeCodes,SubstitutedCodes,ToDoList\n"
                                 "GM-UC-GP-01,C349,,Final,No,Automatic,\"J189,C349\",,,\n", encoding="utf-8")
             self.assertEqual(gm.main(["normalize", str(csv_path), "-o", str(d / "g.jsonl")]), 0)
+            # identical sides: no differential findings, but expert checks still report the 26 cases without results
             self.assertEqual(gm.main(["compare", str(d / "g.jsonl"), str(d / "g.jsonl"), "--cases", str(CASES),
-                                      "--report", str(d / "r.json")]), 0)
+                                      "--report", str(d / "r.json")]), 1)
             rep = json.loads((d / "r.json").read_text(encoding="utf-8"))
             self.assertEqual(rep["metrics"]["uc_exact_agreement_when_both_coded"], 1.0)
             missing = [f for f in rep["golden_vs_expected"] if f["category"] == "NO_RESULT"]

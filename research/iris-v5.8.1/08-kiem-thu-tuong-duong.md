@@ -78,7 +78,7 @@ Chi tiết vận hành:
 6. Mỗi lần chạy lưu: phiên bản Iris/MUSE/bảng, SHA-256 tệp đầu vào và đầu ra, mã thoát, thời gian.
 
 **Giới hạn của đợt này:** chưa chạy bước 1–6 (không có Windows trong môi trường phân tích). Harness đã được
-kiểm thử đơn vị (7 ca) và XML sinh ra **hợp lệ theo `IrisExchange.xsd` gốc**; chưa chứng minh Iris nhập được.
+kiểm thử đơn vị (11 ca) và XML sinh ra **hợp lệ theo `IrisExchange.xsd` gốc**; chưa chứng minh Iris nhập được.
 
 ## 5. Tiêu chí chấp nhận (đề xuất – Hội đồng chuyên môn quyết định)
 
